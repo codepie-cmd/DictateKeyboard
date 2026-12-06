@@ -17,33 +17,22 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake ninja-build patchelf
-
       - name: Set up Android SDK
-        run: |
-          # Install command-line tools manually to control versions
-          mkdir -p $HOME/android-sdk/cmdline-tools
-          cd $HOME/android-sdk/cmdline-tools
-          wget https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-          unzip commandlinetools-linux-11076708_latest.zip
-          mv cmdline-tools latest
-          yes | $HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager --licenses
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses || true
 
       - name: Install Android SDK components
         run: |
-          # REPLACE these with the versions from the project's build.gradle
-          $HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager \
-            "platforms;android-34" \
-            "build-tools;34.0.0" \
-            "ndk;25.2.9519653"   # Example: check the project's ndkVersion
+          sdkmanager "platforms;android-36"
+          sdkmanager "build-tools;36.0.0"
+          sdkmanager "ndk;29.0.14206865"
 
       - name: Fetch sherpa-onnx native libraries
         run: |
           chmod +x tools/fetch-sherpa-onnx.sh
-          ./tools/fetch-sherpa-onnx.sh
+          tools/fetch-sherpa-onnx.sh
 
       - name: Create signing config
         run: |
