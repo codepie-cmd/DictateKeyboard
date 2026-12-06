@@ -1,0 +1,35 @@
+name: Build Release APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Create signing config
+        run: |
+          keytool -genkeypair -v -keystore dictate.jks -keyalg RSA -keysize 2048 -validity 10000 -alias dictate -storepass dictate2026 -keypass dictate2026 -dname "CN=Dictate, OU=App, O=App, L=Unknown, ST=Unknown, C=US"
+          printf "storeFile=../dictate.jks\nstorePassword=dictate2026\nkeyAlias=dictate\nkeyPassword=dictate2026\n" > keystore.properties
+
+      - name: Build Release APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dictate-Release-APK
+          path: app/build/outputs/apk/release/*.apk
